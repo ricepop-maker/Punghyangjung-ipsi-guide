@@ -1,8 +1,11 @@
 // 전국 시/군/구 마스터 데이터를 Firestore `regions` 컬렉션에 시딩합니다.
 //
 // 특별시·광역시(서울/부산/대구/인천/광주/대전/울산)는 자치구·군으로 나누지 않고
-// 도시 하나를 지역 하나로 취급합니다. 그 외(경기·강원·충청·전라·경상 등 "도"의
-// 일반 시/군/구, 그리고 제주특별자치도의 제주시/서귀포시)는 기존대로 유지합니다.
+// 도시 하나를 지역 하나로 취급합니다. 수원·성남·안양·안산·고양·용인·청주·천안·전주·
+// 포항·창원처럼 일반 "시"인데 인구가 많아 자치구로 나뉜 도시들도 마찬가지로 구
+// 없이 도시 하나로 합칩니다(이름이 "OO시XX구" 형태인 항목을 자동으로 묶음).
+// 그 외(강원·충청·전라·경상 등 "도"의 일반 시/군, 제주특별자치도의 제주시/서귀포시)는
+// 기존대로 유지합니다.
 //
 // 데이터 출처: southkorea/southkorea-maps (통계청 2018년 행정구역 경계, MIT 유사 공개 데이터)
 // 좌표는 각 폴리곤의 중심점(centroid)으로 근사 계산합니다.
@@ -30,6 +33,9 @@ const PROVINCES_URL =
 // 세종특별자치시(29)는 원본 데이터에 이미 산하 구분 없이 1개 지역으로만 들어있어 해당 없음.
 // 제주특별자치도(39)는 "도"이고 제주시/서귀포시 2개 시로만 나뉘어 있어 지금처럼 유지.
 const METRO_MERGE_CODES = ["11", "21", "22", "23", "24", "25", "26"];
+
+// "수원시장안구", "포항시남구"처럼 일반 시 산하 자치구 이름 패턴 — 앞부분(OO시)으로 묶어서 병합.
+const ORDINARY_CITY_GU_PATTERN = /^(.+시)(.+구)$/;
 
 // 시/도 코드(행정구역 코드 앞 2자리) → 권역 그룹. Main.dc.html 목업 및 설계문서와 동일한 6개 그룹입니다.
 const PROVINCE_CODE_TO_GROUP = {
@@ -93,37 +99,77 @@ function largestRing(geometry) {
   return best;
 }
 
-function centroid(geometry) {
-  const ring = largestRing(geometry);
+function centroidFromPoints(points) {
   let sx = 0, sy = 0;
-  for (const [x, y] of ring) {
+  for (const [x, y] of points) {
     sx += x;
     sy += y;
   }
-  return { lng: sx / ring.length, lat: sy / ring.length };
+  return { lng: sx / points.length, lat: sy / points.length };
+}
+
+function centroid(geometry) {
+  return centroidFromPoints(largestRing(geometry));
+}
+
+function roundCoord(n) {
+  return Math.round(n * 1e6) / 1e6;
 }
 
 async function loadMunicipalities() {
   const res = await fetch(MUNICIPALITIES_URL);
   if (!res.ok) throw new Error(`municipalities fetch failed: ${res.status}`);
   const geojson = await res.json();
-  return geojson.features
-    .filter((f) => !METRO_MERGE_CODES.includes(f.properties.code.slice(0, 2)))
-    .map((f) => {
-      const code = f.properties.code;
-      const provinceCode = code.slice(0, 2);
-      const group = PROVINCE_CODE_TO_GROUP[provinceCode];
-      if (!group) throw new Error(`알 수 없는 시/도 코드: ${provinceCode} (${f.properties.name})`);
-      const { lat, lng } = centroid(f.geometry);
-      return {
-        id: code,
-        name: f.properties.name,
-        regionGroup: group,
-        sido: PROVINCE_CODE_TO_SIDO[provinceCode],
-        lat: Math.round(lat * 1e6) / 1e6,
-        lng: Math.round(lng * 1e6) / 1e6,
-      };
+
+  const singles = [];
+  const cityGuGroups = new Map(); // "수원시" 등 -> 해당 시의 구 feature 목록
+
+  for (const f of geojson.features) {
+    const code = f.properties.code;
+    const provinceCode = code.slice(0, 2);
+    if (METRO_MERGE_CODES.includes(provinceCode)) continue; // 특별시·광역시는 loadMetroCities()가 처리
+
+    const match = f.properties.name.match(ORDINARY_CITY_GU_PATTERN);
+    if (match) {
+      const cityName = match[1];
+      if (!cityGuGroups.has(cityName)) cityGuGroups.set(cityName, []);
+      cityGuGroups.get(cityName).push(f);
+      continue;
+    }
+
+    const group = PROVINCE_CODE_TO_GROUP[provinceCode];
+    if (!group) throw new Error(`알 수 없는 시/도 코드: ${provinceCode} (${f.properties.name})`);
+    const { lat, lng } = centroid(f.geometry);
+    singles.push({
+      id: code,
+      name: f.properties.name,
+      regionGroup: group,
+      sido: PROVINCE_CODE_TO_SIDO[provinceCode],
+      lat: roundCoord(lat),
+      lng: roundCoord(lng),
     });
+  }
+
+  const merged = [...cityGuGroups.entries()].map(([cityName, features]) => {
+    const provinceCode = features[0].properties.code.slice(0, 2);
+    const group = PROVINCE_CODE_TO_GROUP[provinceCode];
+    if (!group) throw new Error(`알 수 없는 시/도 코드: ${provinceCode} (${cityName})`);
+    const points = features.flatMap((f) => largestRing(f.geometry));
+    const { lat, lng } = centroidFromPoints(points);
+    // 구 코드들의 공통 앞자리(예: 31011~31014 → "3101")에 0을 붙여 도시 전체를 가리키는 id로 사용.
+    // 원본 데이터에는 이 값을 쓰는 단독 항목이 없어 충돌하지 않습니다.
+    const id = `${features[0].properties.code.slice(0, 4)}0`;
+    return {
+      id,
+      name: cityName,
+      regionGroup: group,
+      sido: PROVINCE_CODE_TO_SIDO[provinceCode],
+      lat: roundCoord(lat),
+      lng: roundCoord(lng),
+    };
+  });
+
+  return [...singles, ...merged];
 }
 
 // 특별시·광역시는 자치구·군 대신 도시 전체 폴리곤(시/도 레벨 데이터) 하나로 시딩합니다.
@@ -142,8 +188,8 @@ async function loadMetroCities() {
         name: PROVINCE_CODE_TO_SIDO[code],
         regionGroup: group,
         sido: PROVINCE_CODE_TO_SIDO[code],
-        lat: Math.round(lat * 1e6) / 1e6,
-        lng: Math.round(lng * 1e6) / 1e6,
+        lat: roundCoord(lat),
+        lng: roundCoord(lng),
       };
     });
 }
