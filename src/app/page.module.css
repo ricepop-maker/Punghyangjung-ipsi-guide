@@ -122,27 +122,6 @@
   padding: 10px 0;
 }
 
-.legend {
-  display: flex;
-  gap: 7px;
-  overflow-x: auto;
-  padding: 0 20px;
-  max-width: 100%;
-}
-
-.legendChip {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  padding: 5px 10px;
-  border-radius: 100px;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  flex: none;
-  font-size: 11px;
-  color: var(--ink-soft);
-}
-
 .dot {
   width: 7px;
   height: 7px;

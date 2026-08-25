@@ -184,14 +184,6 @@ export default function Home() {
             <RouletteWheel regions={filteredRegions} rotation={rotation} spinning={spinning} onTransitionEnd={handleSpinEnd} />
           )
         )}
-        <div className={styles.legend}>
-          {REGION_GROUPS.map((g) => (
-            <span key={g.id} className={styles.legendChip}>
-              <span className={styles.dot} style={{ background: g.color }} />
-              {g.name}
-            </span>
-          ))}
-        </div>
       </div>
 
       <div className={styles.spinSection}>

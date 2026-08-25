@@ -12,9 +12,11 @@ type Props = {
   onTransitionEnd?: () => void;
 };
 
-// 슬라이스가 너무 많아지면(실데이터는 최대 250개) 라벨 글자가 겹쳐 오히려 안 보이므로,
-// 이 개수를 넘으면 라벨 없이 색상 쐐기 + 테두리만 그립니다(결과는 스핀 후 별도 화면에서 보여줌).
-const LABEL_VISIBLE_THRESHOLD = 60;
+// 슬라이스가 너무 많아지면 라벨 글자가 겹쳐 오히려 안 보이므로, 이 개수를 넘으면
+// 라벨 없이 색상 쐐기 + 테두리만 그립니다(결과는 스핀 후 별도 화면에서 보여줌).
+// 70은 현재 휠 반지름(WHEEL_R=160)·폰트 크기(10) 기준으로 320px 폭 화면에서도
+// 라벨이 안 겹치는 실측 상한선입니다 — 더 키우려면 휠 자체를 훨씬 크게 그려야 합니다.
+const LABEL_VISIBLE_THRESHOLD = 70;
 
 export function RouletteWheel({ regions, rotation, spinning, onTransitionEnd }: Props) {
   const { slices, pegs, groupBoundaries } = useMemo(() => buildWheel(regions), [regions]);
@@ -25,7 +27,7 @@ export function RouletteWheel({ regions, rotation, spinning, onTransitionEnd }: 
   const showPegs = regions.length <= LABEL_VISIBLE_THRESHOLD;
 
   return (
-    <svg viewBox="0 0 300 320" className={styles.svg} role="img" aria-label="지역 룰렛">
+    <svg viewBox="0 0 344 364" className={styles.svg} role="img" aria-label="지역 룰렛">
       <defs>
         <filter id="wheelShadow" x="-30%" y="-30%" width="160%" height="160%">
           <feDropShadow dx="0" dy="6" stdDeviation="9" floodColor="#26301e" floodOpacity="0.2" />

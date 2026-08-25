@@ -1,9 +1,9 @@
 import { REGION_GROUP_MAP, type Region } from "./regions";
 
-export const WHEEL_CX = 150;
-export const WHEEL_CY = 170;
-export const WHEEL_R = 138;
-export const WHEEL_HUB = 46;
+export const WHEEL_CX = 172;
+export const WHEEL_CY = 192;
+export const WHEEL_R = 160;
+export const WHEEL_HUB = 53;
 const PEG_R = WHEEL_R + 9;
 
 export type Slice = {
