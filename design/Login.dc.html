@@ -1,0 +1,160 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#f6f9f0; --surface:#fffefa; --surface-2:#e9f1dc;
+      --ink:#26301e; --ink-soft:#5b6a4d; --ink-faint:#8a9576;
+      --line:#dae5c9; --accent:#5cae34; --accent-ink:#fbfdf5; --accent-soft:#e2f2d3;
+      --shadow: 0 1px 2px rgba(38,48,30,.05), 0 10px 24px -12px rgba(38,48,30,.22);
+    }
+    *{ box-sizing:border-box; }
+    body{ margin:0; }
+    ::-webkit-scrollbar{ display:none; }
+  </style>
+</helmet>
+
+<div style="width:390px;height:844px;background:var(--bg);position:relative;overflow:hidden;font-family:'JetBrains Mono','Noto Sans KR',monospace;color:var(--ink);">
+
+  <!-- dimmed home screen behind the modal -->
+  <div style="position:absolute;inset:0;filter:blur(1.5px);opacity:0.5;pointer-events:none;display:flex;flex-direction:column;">
+
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:22px 20px 4px;flex:none;">
+      <div style="display:flex;align-items:center;gap:8px;">
+        <svg width="22" height="22" viewBox="-13 -13 26 26">
+          <path d="M0,-11 L3.6,0 L0,11 L-3.6,0 Z" fill="#5cae34"></path>
+          <path d="M-11,0 L0,3.6 L11,0 L0,-3.6 Z" fill="#c99a3c"></path>
+          <circle r="2.2" fill="#26301e"></circle>
+        </svg>
+        <div style="font-family:'JetBrains Mono','Noto Sans KR',monospace;font-weight:700;font-size:15.5px;">풍향중 입시가이드</div>
+      </div>
+      <div style="width:36px;height:36px;border-radius:50%;background:var(--surface);border:1px solid var(--line);"></div>
+    </div>
+
+    <div style="padding:18px 20px 0;flex:none;">
+      <h1 style="font-family:'JetBrains Mono','Noto Sans KR',monospace;font-weight:700;font-size:19px;line-height:1.4;margin:0 0 6px;">오늘은 어디로<br>떠나볼까요?</h1>
+      <p style="font-size:13px;color:var(--ink-soft);margin:0;line-height:1.5;">룰렛을 돌리면 전국 시·군·구 중 한 곳이<br>무작위로 당첨돼요</p>
+    </div>
+
+    <div style="flex:1;display:flex;align-items:center;justify-content:center;min-height:0;">
+      <svg viewBox="0 0 300 320" style="width:250px;height:auto;display:block;">
+        <g>
+          <sc-for list="{{slices}}" as="s" hint-placeholder-count="30">
+            <path d="{{s.path}}" fill="{{s.color}}" stroke="#fffefa" stroke-width="1.4"></path>
+          </sc-for>
+        </g>
+        <sc-for list="{{boundaries}}" as="b" hint-placeholder-count="6">
+          <line x1="{{b.x1}}" y1="{{b.y1}}" x2="{{b.x2}}" y2="{{b.y2}}" stroke="#fffefa" stroke-width="2.5"></line>
+        </sc-for>
+        <circle cx="150" cy="170" r="46" fill="#fffefa" stroke="#dae5c9" stroke-width="2"></circle>
+        <g transform="translate(150 152)">
+          <path d="M0,-11 L3.6,0 L0,11 L-3.6,0 Z" fill="#5cae34"></path>
+          <path d="M-11,0 L0,3.6 L11,0 L0,-3.6 Z" fill="#c99a3c"></path>
+          <circle r="2.2" fill="#26301e"></circle>
+        </g>
+        <text x="150" y="179" text-anchor="middle" font-family="'JetBrains Mono', 'Noto Sans KR', monospace" font-weight="700" font-size="12" fill="#26301e">풍향중</text>
+        <rect x="146" y="8" width="8" height="14" rx="3" fill="#26301e"></rect>
+        <path d="M137,22 L163,22 L150,39 Z" fill="#5cae34" stroke="#fffefa" stroke-width="1.6"></path>
+      </svg>
+    </div>
+
+    <div style="padding:4px 20px 22px;flex:none;">
+      <div style="width:100%;padding:15px;border-radius:100px;background:var(--accent);opacity:0.9;"></div>
+    </div>
+  </div>
+
+  <!-- scrim -->
+  <div style="position:absolute;inset:0;background:rgba(30,24,18,0.5);"></div>
+
+  <!-- bottom sheet modal -->
+  <div style="position:absolute;left:0;right:0;bottom:0;background:var(--surface);border-radius:26px 26px 0 0;padding:12px 24px 30px;box-shadow:0 -16px 44px -10px rgba(30,24,18,0.4);display:flex;flex-direction:column;gap:16px;">
+
+    <div style="width:38px;height:4px;border-radius:100px;background:var(--line);margin:0 auto;flex:none;"></div>
+
+    <div style="display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:14px;background:var(--accent-soft);flex:none;">
+      <span style="width:8px;height:8px;border-radius:50%;background:#d95a2b;flex:none;"></span>
+      <div style="display:flex;flex-direction:column;gap:1px;">
+        <span style="font-size:10.5px;color:var(--ink-soft);">이번에 당첨된 곳</span>
+        <span style="font-weight:700;font-size:14px;color:var(--ink);">전주시</span>
+      </div>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:6px;flex:none;">
+      <h2 style="font-family:'JetBrains Mono','Noto Sans KR',monospace;font-size:16.5px;font-weight:700;line-height:1.5;margin:0;">로그인하면 이 지역<br>일정을 바로 볼 수 있어요</h2>
+      <p style="font-size:12.5px;color:var(--ink-soft);margin:0;line-height:1.5;">구글 계정으로 30초면 가입 완료.<br>스핀 기록도 계속 저장돼요.</p>
+    </div>
+
+    <button style="width:100%;padding:13px;border-radius:100px;background:#ffffff;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;gap:10px;font-size:14px;font-weight:600;color:var(--ink);box-shadow:var(--shadow);cursor:pointer;font-family:'JetBrains Mono','Noto Sans KR',monospace;">
+      <svg width="18" height="18" viewBox="0 0 48 48">
+        <path fill="#EA4335" d="M24 9.5c3.4 0 6.5 1.2 8.9 3.5l6.6-6.6C35.4 2.5 30 0 24 0 14.6 0 6.5 5.4 2.5 13.2l7.7 6C12.1 13 17.6 9.5 24 9.5z"></path>
+        <path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.5 3-2.2 5.5-4.6 7.2l7.2 5.6c4.2-3.9 6.6-9.6 6.6-17.3z"></path>
+        <path fill="#FBBC05" d="M10.2 19.2c-.5 1.4-.7 3-.7 4.8s.3 3.4.7 4.8l-7.7 6C.9 31.6 0 27.9 0 24s.9-7.6 2.5-10.8l7.7 6z"></path>
+        <path fill="#34A853" d="M24 48c6 0 11.4-2 15.2-5.4l-7.2-5.6c-2 1.4-4.7 2.2-8 2.2-6.4 0-11.9-3.5-13.8-8.7l-7.7 6C6.5 42.6 14.6 48 24 48z"></path>
+      </svg>
+      Google로 계속하기
+    </button>
+
+    <button style="background:none;border:none;font-size:12.5px;color:var(--ink-faint);text-decoration:underline;text-underline-offset:3px;padding:2px;cursor:pointer;font-family:'JetBrains Mono','Noto Sans KR',monospace;align-self:center;">나중에 할게요</button>
+
+    <p style="font-size:10px;color:var(--ink-faint);text-align:center;margin:0;line-height:1.5;">계속 진행하면 이용약관 및 개인정보처리방침에<br>동의하게 됩니다</p>
+  </div>
+
+</div>
+</x-dc>
+<script data-dc-script>
+class Component extends DCLogic {
+  renderVals() {
+    const cx = 150, cy = 170, R = 138, hub = 46;
+    const regions = [
+      { color: '#3c6d8c' }, { color: '#4f8f82' }, { color: '#c99a3c' },
+      { color: '#d95a2b' }, { color: '#b3432f' }, { color: '#e07a3f' }
+    ];
+    const perRegion = 5;
+    const total = regions.length * perRegion;
+    const step = 360 / total;
+
+    function toXY(r, deg) {
+      const rad = (deg - 90) * Math.PI / 180;
+      return { x: cx + r * Math.cos(rad), y: cy + r * Math.sin(rad) };
+    }
+    function wedgePath(rOuter, rInner, a0, a1) {
+      const p0 = toXY(rOuter, a1);
+      const p1 = toXY(rOuter, a0);
+      const p2 = toXY(rInner, a0);
+      const p3 = toXY(rInner, a1);
+      const large = (a1 - a0) > 180 ? 1 : 0;
+      return 'M ' + p0.x + ' ' + p0.y + ' A ' + rOuter + ' ' + rOuter + ' 0 ' + large + ' 0 ' + p1.x + ' ' + p1.y +
+        ' L ' + p2.x + ' ' + p2.y + ' A ' + rInner + ' ' + rInner + ' 0 ' + large + ' 1 ' + p3.x + ' ' + p3.y + ' Z';
+    }
+
+    const slices = [];
+    for (let i = 0; i < total; i++) {
+      const a0 = i * step;
+      const a1 = a0 + step;
+      const region = regions[Math.floor(i / perRegion)];
+      slices.push({ path: wedgePath(R, hub, a0, a1), color: region.color });
+    }
+
+    const boundaries = [];
+    for (let i = 0; i < regions.length; i++) {
+      const ang = i * (360 / regions.length);
+      const p1 = toXY(hub, ang);
+      const p2 = toXY(R, ang);
+      boundaries.push({ x1: p1.x, y1: p1.y, x2: p2.x, y2: p2.y });
+    }
+
+    return { slices: slices, boundaries: boundaries };
+  }
+}
+</script>
+</body>
+</html>

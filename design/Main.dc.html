@@ -1,0 +1,230 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#f6f9f0; --surface:#fffefa; --surface-2:#e9f1dc;
+      --ink:#26301e; --ink-soft:#5b6a4d; --ink-faint:#8a9576;
+      --line:#dae5c9; --accent:#5cae34; --accent-ink:#fbfdf5; --accent-soft:#e2f2d3;
+      --shadow: 0 1px 2px rgba(38,48,30,.05), 0 10px 24px -12px rgba(38,48,30,.22);
+    }
+    *{ box-sizing:border-box; }
+    body{ margin:0; }
+    a{ color:var(--accent); } a:hover{ color:#3f7f22; }
+    ::-webkit-scrollbar{ display:none; }
+  </style>
+</helmet>
+
+<div style="width:390px;height:844px;background:var(--bg);position:relative;overflow:hidden;font-family:'JetBrains Mono','Noto Sans KR',monospace;color:var(--ink);display:flex;flex-direction:column;">
+
+  <!-- top bar -->
+  <div style="display:flex;align-items:center;justify-content:space-between;padding:22px 20px 4px;flex:none;">
+    <div style="display:flex;align-items:center;gap:8px;">
+      <svg width="22" height="22" viewBox="-13 -13 26 26">
+        <path d="M0,-11 L3.6,0 L0,11 L-3.6,0 Z" fill="#5cae34"></path>
+        <path d="M-11,0 L0,3.6 L11,0 L0,-3.6 Z" fill="#c99a3c"></path>
+        <circle r="2.2" fill="#26301e"></circle>
+      </svg>
+      <div style="font-family:'JetBrains Mono','Noto Sans KR',monospace;font-weight:700;font-size:15.5px;letter-spacing:-0.01em;">풍향중 입시가이드</div>
+    </div>
+    <button style="width:36px;height:36px;border-radius:50%;background:var(--surface);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#5b6a4d" stroke-width="2" stroke-linecap="round">
+        <circle cx="12" cy="8" r="4"></circle>
+        <path d="M4 20c0-4.4 3.6-7 8-7s8 2.6 8 7"></path>
+      </svg>
+    </button>
+  </div>
+
+  <!-- guest banner -->
+  <div style="margin:14px 20px 0;padding:10px 14px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:10px;flex:none;cursor:pointer;">
+    <div style="font-size:12px;color:var(--ink-soft);">게스트 모드 · 로그인하면 기록이 계속 저장돼요</div>
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#8a9576" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="flex:none;">
+      <path d="M9 6l6 6-6 6"></path>
+    </svg>
+  </div>
+
+  <!-- hero -->
+  <div style="padding:18px 20px 0;flex:none;">
+    <h1 style="font-family:'JetBrains Mono','Noto Sans KR',monospace;font-weight:700;font-size:19px;line-height:1.4;margin:0 0 6px;">오늘은 어디로<br>떠나볼까요?</h1>
+    <p style="font-size:13px;color:var(--ink-soft);margin:0;line-height:1.5;">룰렛을 돌리면 전국 시·군·구 중 한 곳이<br>무작위로 당첨돼요</p>
+  </div>
+
+  <!-- condition filter entry -->
+  <div style="margin:16px 20px 0;padding:12px 14px;border-radius:14px;background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow);display:flex;align-items:center;gap:10px;flex:none;cursor:pointer;">
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#5cae34" stroke-width="2.2" stroke-linecap="round">
+      <path d="M4 6h16M7 12h10M10 18h4"></path>
+    </svg>
+    <div style="flex:1;min-width:0;">
+      <div style="font-size:13px;font-weight:600;">조건 설정</div>
+      <div style="font-size:11.5px;color:var(--ink-faint);font-family:'JetBrains Mono','Noto Sans KR',monospace;margin-top:1px;">전국 전체 · 거리 제한 없음</div>
+    </div>
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#8a9576" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="flex:none;">
+      <path d="M9 6l6 6-6 6"></path>
+    </svg>
+  </div>
+
+  <!-- wheel -->
+  <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;min-height:0;">
+    <svg viewBox="0 0 300 320" style="width:262px;height:auto;display:block;">
+      <defs>
+        <filter id="wheelShadow" x="-30%" y="-30%" width="160%" height="160%">
+          <feDropShadow dx="0" dy="6" stdDeviation="9" flood-color="#26301e" flood-opacity="0.20"></feDropShadow>
+        </filter>
+      </defs>
+
+      <g filter="url(#wheelShadow)">
+        <sc-for list="{{slices}}" as="s" hint-placeholder-count="30">
+          <path d="{{s.path}}" fill="{{s.color}}" stroke="#fffefa" stroke-width="1.4"></path>
+        </sc-for>
+      </g>
+
+      <sc-for list="{{boundaries}}" as="b" hint-placeholder-count="6">
+        <line x1="{{b.x1}}" y1="{{b.y1}}" x2="{{b.x2}}" y2="{{b.y2}}" stroke="#fffefa" stroke-width="2.5"></line>
+      </sc-for>
+
+      <sc-for list="{{slices}}" as="s" hint-placeholder-count="30">
+        <text x="{{s.labelX}}" y="{{s.labelY}}" transform="{{s.labelTransform}}" text-anchor="middle" font-size="8" font-family="'JetBrains Mono', 'Noto Sans KR', monospace" font-weight="600" fill="#26301e" opacity="0.82">{{s.label}}</text>
+      </sc-for>
+
+      <sc-for list="{{pegs}}" as="p" hint-placeholder-count="30">
+        <circle cx="{{p.x}}" cy="{{p.y}}" r="3.2" fill="#fffefa" stroke="#c8b998" stroke-width="1"></circle>
+      </sc-for>
+
+      <!-- hub -->
+      <circle cx="150" cy="170" r="46" fill="#fffefa" stroke="#dae5c9" stroke-width="2"></circle>
+      <g transform="translate(150 152)">
+        <path d="M0,-11 L3.6,0 L0,11 L-3.6,0 Z" fill="#5cae34"></path>
+        <path d="M-11,0 L0,3.6 L11,0 L0,-3.6 Z" fill="#c99a3c"></path>
+        <circle r="2.2" fill="#26301e"></circle>
+      </g>
+      <text x="150" y="179" text-anchor="middle" font-family="'JetBrains Mono', 'Noto Sans KR', monospace" font-weight="700" font-size="12" fill="#26301e">풍향중</text>
+      <text x="150" y="192" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-size="6.5" letter-spacing="0.06em" fill="#8a9576">IPSI GUIDE</text>
+
+      <!-- pointer -->
+      <rect x="146" y="8" width="8" height="14" rx="3" fill="#26301e"></rect>
+      <path d="M137,22 L163,22 L150,39 Z" fill="#5cae34" stroke="#fffefa" stroke-width="1.6"></path>
+    </svg>
+
+    <div style="display:flex;gap:7px;overflow-x:auto;padding:0 20px;max-width:100%;">
+      <sc-for list="{{legend}}" as="l" hint-placeholder-count="6">
+        <div style="display:flex;align-items:center;gap:5px;padding:5px 10px;border-radius:100px;background:var(--surface);border:1px solid var(--line);flex:none;">
+          <span style="width:7px;height:7px;border-radius:50%;background:{{l.color}};display:inline-block;flex:none;"></span>
+          <span style="font-size:11px;color:var(--ink-soft);white-space:nowrap;">{{l.name}}</span>
+        </div>
+      </sc-for>
+    </div>
+  </div>
+
+  <!-- spin cta -->
+  <div style="padding:4px 20px 0;flex:none;">
+    <button style="width:100%;padding:15px;border-radius:100px;background:var(--accent);color:var(--accent-ink);border:none;font-size:15.5px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 10px 22px -8px rgba(92,174,52,0.45);cursor:pointer;font-family:'JetBrains Mono','Noto Sans KR',monospace;">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fbfdf5" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 12a9 9 0 1 1-3-6.7"></path>
+        <path d="M21 3v5h-5"></path>
+      </svg>
+      돌리기
+    </button>
+  </div>
+
+  <!-- recent history -->
+  <div style="padding:14px 20px 22px;flex:none;display:flex;flex-direction:column;gap:8px;">
+    <div style="font-size:12px;font-weight:600;color:var(--ink-soft);">최근 당첨 지역</div>
+    <div style="display:flex;gap:8px;overflow-x:auto;">
+      <div style="display:flex;align-items:center;gap:6px;padding:7px 12px;border-radius:12px;background:var(--surface);border:1px solid var(--line);flex:none;">
+        <span style="width:7px;height:7px;border-radius:50%;background:#d95a2b;flex:none;"></span>
+        <span style="font-size:12.5px;font-weight:500;">전주시</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px;padding:7px 12px;border-radius:12px;background:var(--surface);border:1px solid var(--line);flex:none;">
+        <span style="width:7px;height:7px;border-radius:50%;background:#4f8f82;flex:none;"></span>
+        <span style="font-size:12.5px;font-weight:500;">속초시</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px;padding:7px 12px;border-radius:12px;background:var(--surface);border:1px solid var(--line);flex:none;">
+        <span style="width:7px;height:7px;border-radius:50%;background:#b3432f;flex:none;"></span>
+        <span style="font-size:12.5px;font-weight:500;">포항시</span>
+      </div>
+    </div>
+    <div style="font-size:11px;color:var(--ink-faint);line-height:1.5;">비로그인 상태에서는 이번 세션에서만 보여요 · <span style="color:var(--accent);font-weight:600;">로그인하고 계속 저장하기</span></div>
+  </div>
+
+</div>
+</x-dc>
+<script data-dc-script>
+class Component extends DCLogic {
+  renderVals() {
+    const cx = 150, cy = 170, R = 138, hub = 46, pegR = R + 9;
+    const regions = [
+      { name: '수도권', color: '#3c6d8c', cities: ['파주시', '수원시', '인천시', '성남시', '안산시'] },
+      { name: '강원', color: '#4f8f82', cities: ['춘천시', '강릉시', '속초시', '원주시', '태백시'] },
+      { name: '충청', color: '#c99a3c', cities: ['청주시', '천안시', '세종시', '공주시', '논산시'] },
+      { name: '전라', color: '#d95a2b', cities: ['전주시', '여수시', '순천시', '목포시', '군산시'] },
+      { name: '경상', color: '#b3432f', cities: ['경주시', '통영시', '거제시', '포항시', '김해시'] },
+      { name: '제주', color: '#e07a3f', cities: ['제주시', '서귀포시', '애월읍', '성산읍', '한림읍'] }
+    ];
+    const perRegion = 5;
+    const total = regions.length * perRegion;
+    const step = 360 / total;
+
+    function toXY(r, deg) {
+      const rad = (deg - 90) * Math.PI / 180;
+      return { x: cx + r * Math.cos(rad), y: cy + r * Math.sin(rad) };
+    }
+    function wedgePath(rOuter, rInner, a0, a1) {
+      const p0 = toXY(rOuter, a1);
+      const p1 = toXY(rOuter, a0);
+      const p2 = toXY(rInner, a0);
+      const p3 = toXY(rInner, a1);
+      const large = (a1 - a0) > 180 ? 1 : 0;
+      return 'M ' + p0.x + ' ' + p0.y + ' A ' + rOuter + ' ' + rOuter + ' 0 ' + large + ' 0 ' + p1.x + ' ' + p1.y +
+        ' L ' + p2.x + ' ' + p2.y + ' A ' + rInner + ' ' + rInner + ' 0 ' + large + ' 1 ' + p3.x + ' ' + p3.y + ' Z';
+    }
+
+    const slices = [];
+    const pegs = [];
+    for (let i = 0; i < total; i++) {
+      const a0 = i * step;
+      const a1 = a0 + step;
+      const mid = a0 + step / 2;
+      const region = regions[Math.floor(i / perRegion)];
+      const city = region.cities[i % perRegion];
+      const path = wedgePath(R, hub, a0, a1);
+      const labelR = hub + (R - hub) * 0.6;
+      const lp = toXY(labelR, mid);
+      let rot = mid;
+      if (rot > 90 && rot < 270) rot += 180;
+      const pp = toXY(pegR, a0);
+      slices.push({
+        path: path,
+        color: region.color,
+        labelX: lp.x,
+        labelY: lp.y,
+        labelTransform: 'rotate(' + rot + ' ' + lp.x + ' ' + lp.y + ')',
+        label: city
+      });
+      pegs.push({ x: pp.x, y: pp.y });
+    }
+
+    const boundaries = [];
+    for (let i = 0; i < regions.length; i++) {
+      const ang = i * (360 / regions.length);
+      const p1 = toXY(hub, ang);
+      const p2 = toXY(R, ang);
+      boundaries.push({ x1: p1.x, y1: p1.y, x2: p2.x, y2: p2.y });
+    }
+
+    const legend = regions.map(function (r) { return { name: r.name, color: r.color }; });
+
+    return { slices: slices, pegs: pegs, boundaries: boundaries, legend: legend };
+  }
+}
+</script>
+</body>
+</html>

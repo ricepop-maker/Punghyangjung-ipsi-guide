@@ -1,0 +1,203 @@
+"use client";
+
+import Link from "next/link";
+import { useMemo, useState } from "react";
+import { RouletteWheel } from "@/components/RouletteWheel";
+import { useAuth } from "@/lib/auth-context";
+import { isDefaultFilter, useFilter, type FilterState } from "@/lib/filter-context";
+import { distanceKm, matchesDistanceBand } from "@/lib/geo";
+import { REGION_GROUPS, REGION_GROUP_MAP, type Region } from "@/lib/regions";
+import { useActiveRegions } from "@/lib/use-active-regions";
+import { computeSpinRotation } from "@/lib/wheel-geometry";
+import styles from "./page.module.css";
+
+const DISTANCE_BAND_LABEL = { all: "거리 제한 없음", near: "가까운 거리", mid: "중간 거리", far: "먼 거리" } as const;
+
+function describeFilter(filter: FilterState): string {
+  if (isDefaultFilter(filter)) return "전국 전체 · 거리 제한 없음";
+  const groupsLabel =
+    filter.selectedGroups.length === REGION_GROUPS.length
+      ? "전국 전체"
+      : filter.selectedGroups.map((id) => REGION_GROUP_MAP[id].name).join(",");
+  const parts = [groupsLabel, DISTANCE_BAND_LABEL[filter.distanceBand]];
+  if (filter.excludedRegionIds.length > 0) parts.push(`제외 ${filter.excludedRegionIds.length}곳`);
+  return parts.join(" · ");
+}
+
+function CompassMark() {
+  return (
+    <svg width="22" height="22" viewBox="-13 -13 26 26" aria-hidden>
+      <path d="M0,-11 L3.6,0 L0,11 L-3.6,0 Z" fill="#5cae34" />
+      <path d="M-11,0 L0,3.6 L11,0 L0,-3.6 Z" fill="#c99a3c" />
+      <circle r="2.2" fill="#26301e" />
+    </svg>
+  );
+}
+
+function PersonIcon() {
+  return (
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#5b6a4d" strokeWidth={2} strokeLinecap="round">
+      <circle cx="12" cy="8" r="4" />
+      <path d="M4 20c0-4.4 3.6-7 8-7s8 2.6 8 7" />
+    </svg>
+  );
+}
+
+function SpinIcon() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fbfdf5" strokeWidth={2.3} strokeLinecap="round" strokeLinejoin="round">
+      <path d="M21 12a9 9 0 1 1-3-6.7" />
+      <path d="M21 3v5h-5" />
+    </svg>
+  );
+}
+
+export default function Home() {
+  const { user, loading, signInWithGoogle, signOut } = useAuth();
+  const { regions, error: regionsError } = useActiveRegions();
+  const { filter } = useFilter();
+  const [rotation, setRotation] = useState(0);
+  const [spinning, setSpinning] = useState(false);
+  const [resultRegion, setResultRegion] = useState<Region | null>(null);
+  const [pendingIndex, setPendingIndex] = useState<number | null>(null);
+  const [history, setHistory] = useState<Region[]>([]);
+
+  const filteredRegions = useMemo(() => {
+    if (!regions) return null;
+    return regions.filter((r) => {
+      if (!filter.selectedGroups.includes(r.regionGroup)) return false;
+      if (filter.excludedRegionIds.includes(r.id)) return false;
+      if (filter.distanceBand !== "all" && filter.origin) {
+        const km = distanceKm(filter.origin, r);
+        if (!matchesDistanceBand(km, filter.distanceBand)) return false;
+      }
+      return true;
+    });
+  }, [regions, filter]);
+
+  function handleSpin() {
+    if (spinning || !filteredRegions || filteredRegions.length === 0) return;
+    const targetIndex = Math.floor(Math.random() * filteredRegions.length);
+    const nextRotation = computeSpinRotation(rotation, targetIndex, filteredRegions.length);
+    setPendingIndex(targetIndex);
+    setResultRegion(null);
+    setSpinning(true);
+    setRotation(nextRotation);
+  }
+
+  function handleSpinEnd() {
+    if (!spinning || pendingIndex === null || !filteredRegions) return;
+    const region = filteredRegions[pendingIndex];
+    setSpinning(false);
+    setResultRegion(region);
+    setHistory((prev) => [region, ...prev].slice(0, 5));
+    setPendingIndex(null);
+  }
+
+  function handleAvatarClick() {
+    if (loading) return;
+    if (user) {
+      void signOut();
+    } else {
+      void signInWithGoogle();
+    }
+  }
+
+  return (
+    <main className={styles.shell}>
+      <div className={styles.topbar}>
+        <div className={styles.logo}>
+          <CompassMark />
+          <span className={styles.logoText}>풍향중 입시가이드</span>
+        </div>
+        <button className={styles.iconButton} onClick={handleAvatarClick} aria-label={user ? "로그아웃" : "로그인"}>
+          {user?.photoURL ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img className={styles.avatarImg} src={user.photoURL} alt="" />
+          ) : (
+            <PersonIcon />
+          )}
+        </button>
+      </div>
+
+      {!loading && !user && (
+        <div className={styles.guestBanner} onClick={handleAvatarClick}>
+          게스트 모드 · 로그인하면 기록이 계속 저장돼요
+        </div>
+      )}
+
+      <div className={styles.hero}>
+        <h1 className={styles.heading}>오늘은 어디로 떠나볼까요?</h1>
+        <p className={styles.subtext}>룰렛을 돌리면 전국 시·군·구 중 한 곳이 무작위로 당첨돼요</p>
+      </div>
+
+      <Link href="/filter" prefetch={false} className={styles.filterChip}>
+        <div style={{ flex: 1 }}>
+          <div className={styles.filterChipLabel}>조건 설정</div>
+          <div className={styles.filterChipMeta}>{describeFilter(filter)}</div>
+        </div>
+      </Link>
+
+      <div className={styles.wheelArea}>
+        {regionsError ? (
+          <p className={styles.subtext}>{regionsError}</p>
+        ) : !regions ? (
+          <p className={styles.subtext}>지역 데이터를 불러오는 중...</p>
+        ) : filteredRegions && filteredRegions.length === 0 ? (
+          <p className={styles.subtext}>
+            조건에 맞는 지역이 없어요.
+            <br />
+            <Link href="/filter" prefetch={false}>
+              조건을 다시 설정해주세요
+            </Link>
+          </p>
+        ) : (
+          filteredRegions && (
+            <RouletteWheel regions={filteredRegions} rotation={rotation} spinning={spinning} onTransitionEnd={handleSpinEnd} />
+          )
+        )}
+        <div className={styles.legend}>
+          {REGION_GROUPS.map((g) => (
+            <span key={g.id} className={styles.legendChip}>
+              <span className={styles.dot} style={{ background: g.color }} />
+              {g.name}
+            </span>
+          ))}
+        </div>
+      </div>
+
+      <div className={styles.spinSection}>
+        <button className={styles.spinButton} onClick={handleSpin} disabled={spinning || !filteredRegions || filteredRegions.length === 0}>
+          <SpinIcon />
+          {spinning ? "돌아가는 중..." : "돌리기"}
+        </button>
+      </div>
+
+      {resultRegion && (
+        <div className={styles.resultPanel}>
+          <span className={styles.dot} style={{ background: REGION_GROUP_MAP[resultRegion.regionGroup].color, width: 8, height: 8 }} />
+          <div>
+            <div className={styles.resultLabel}>당첨!</div>
+            <div className={styles.resultName}>{resultRegion.name}</div>
+          </div>
+        </div>
+      )}
+
+      <div className={styles.history}>
+        <div className={styles.historyTitle}>최근 당첨 지역</div>
+        {history.length === 0 ? (
+          <div className={styles.historyEmpty}>아직 돌린 기록이 없어요</div>
+        ) : (
+          <div className={styles.historyList}>
+            {history.map((r, i) => (
+              <span key={`${r.id}-${i}`} className={styles.historyChip}>
+                <span className={styles.dot} style={{ background: REGION_GROUP_MAP[r.regionGroup].color }} />
+                {r.name}
+              </span>
+            ))}
+          </div>
+        )}
+      </div>
+    </main>
+  );
+}

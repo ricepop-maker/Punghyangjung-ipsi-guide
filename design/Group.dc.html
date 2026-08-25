@@ -1,0 +1,128 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#f6f9f0; --surface:#fffefa; --surface-2:#e9f1dc;
+      --ink:#26301e; --ink-soft:#5b6a4d; --ink-faint:#8a9576;
+      --line:#dae5c9; --accent:#5cae34; --accent-ink:#fbfdf5; --accent-soft:#e2f2d3;
+      --shadow: 0 1px 2px rgba(38,48,30,.05), 0 10px 24px -12px rgba(38,48,30,.22);
+    }
+    *{ box-sizing:border-box; }
+    body{ margin:0; }
+    button{ font-family:inherit; }
+    ::-webkit-scrollbar{ display:none; }
+  </style>
+</helmet>
+
+<div style="width:390px;height:844px;background:var(--bg);position:relative;overflow:hidden;font-family:'JetBrains Mono','Noto Sans KR',monospace;color:var(--ink);display:flex;flex-direction:column;">
+
+  <!-- header -->
+  <div style="display:flex;align-items:center;justify-content:space-between;padding:20px 20px 14px;flex:none;border-bottom:1px solid var(--line);">
+    <button style="width:36px;height:36px;border-radius:50%;background:var(--surface);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;flex:none;">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#26301e" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"></path></svg>
+    </button>
+    <div style="font-size:14.5px;font-weight:700;">그룹</div>
+    <button style="width:36px;height:36px;border-radius:50%;background:var(--accent);border:none;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;flex:none;">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fbfdf5" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"></path></svg>
+    </button>
+  </div>
+
+  <!-- scroll body -->
+  <div style="flex:1;overflow-y:auto;padding:20px 20px 24px;display:flex;flex-direction:column;gap:26px;min-height:0;">
+
+    <!-- my groups -->
+    <div style="display:flex;flex-direction:column;gap:10px;">
+      <div style="font-size:13px;font-weight:700;">내 그룹</div>
+
+      <div style="display:flex;align-items:center;gap:12px;padding:14px;border-radius:16px;background:var(--accent-soft);border:1.5px solid var(--accent);">
+        <div style="display:flex;flex:none;">
+          <div style="width:26px;height:26px;border-radius:50%;background:#3c6d8c;border:2px solid var(--accent-soft);display:flex;align-items:center;justify-content:center;font-size:10px;color:#fffefa;font-weight:700;">태</div>
+          <div style="width:26px;height:26px;border-radius:50%;background:#c99a3c;border:2px solid var(--accent-soft);display:flex;align-items:center;justify-content:center;font-size:10px;color:#fffefa;font-weight:700;margin-left:-8px;">민</div>
+          <div style="width:26px;height:26px;border-radius:50%;background:#b3432f;border:2px solid var(--accent-soft);display:flex;align-items:center;justify-content:center;font-size:10px;color:#fffefa;font-weight:700;margin-left:-8px;">지</div>
+          <div style="width:26px;height:26px;border-radius:50%;background:var(--surface);border:2px solid var(--accent-soft);display:flex;align-items:center;justify-content:center;font-size:9px;color:var(--ink-soft);font-weight:700;margin-left:-8px;">+1</div>
+        </div>
+        <div style="flex:1;min-width:0;">
+          <div style="font-size:13px;font-weight:700;">우리 가족 여행</div>
+          <div style="font-size:10.5px;color:var(--ink-faint);margin-top:2px;">멤버 4명</div>
+        </div>
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#5cae34" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="flex:none;"><path d="M9 6l6 6-6 6"></path></svg>
+      </div>
+
+      <div style="display:flex;align-items:center;gap:12px;padding:14px;border-radius:16px;background:var(--surface);border:1px solid var(--line);">
+        <div style="display:flex;flex:none;">
+          <div style="width:26px;height:26px;border-radius:50%;background:#4f8f82;border:2px solid var(--surface);display:flex;align-items:center;justify-content:center;font-size:10px;color:#fffefa;font-weight:700;">동</div>
+          <div style="width:26px;height:26px;border-radius:50%;background:#d95a2b;border:2px solid var(--surface);display:flex;align-items:center;justify-content:center;font-size:10px;color:#fffefa;font-weight:700;margin-left:-8px;">기</div>
+          <div style="width:26px;height:26px;border-radius:50%;background:var(--surface-2);border:2px solid var(--surface);display:flex;align-items:center;justify-content:center;font-size:9px;color:var(--ink-soft);font-weight:700;margin-left:-8px;">+10</div>
+        </div>
+        <div style="flex:1;min-width:0;">
+          <div style="font-size:13px;font-weight:700;">대학 동기들</div>
+          <div style="font-size:10.5px;color:var(--ink-faint);margin-top:2px;">멤버 12명</div>
+        </div>
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#8a9576" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="flex:none;"><path d="M9 6l6 6-6 6"></path></svg>
+      </div>
+
+      <div style="display:flex;align-items:center;justify-content:center;gap:6px;padding:13px;border-radius:16px;border:1.5px dashed var(--line);color:var(--ink-faint);font-size:12px;">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#8a9576" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"></path></svg>
+        새 그룹 만들기
+      </div>
+    </div>
+
+    <!-- selected group detail -->
+    <div style="display:flex;flex-direction:column;gap:12px;">
+      <div>
+        <div style="font-size:13px;font-weight:700;">우리 가족 여행</div>
+        <div style="font-size:10.5px;color:var(--ink-faint);margin-top:2px;">그룹 상세</div>
+      </div>
+
+      <!-- members -->
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <div style="display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:var(--surface);border:1px solid var(--line);">
+          <div style="width:28px;height:28px;border-radius:50%;background:#3c6d8c;display:flex;align-items:center;justify-content:center;font-size:11px;color:#fffefa;font-weight:700;flex:none;">태</div>
+          <span style="flex:1;font-size:12px;font-weight:600;">태호</span>
+          <span style="font-size:9.5px;color:var(--accent);background:var(--accent-soft);padding:2px 7px;border-radius:100px;">그룹장</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:var(--surface);border:1px solid var(--line);">
+          <div style="width:28px;height:28px;border-radius:50%;background:#c99a3c;display:flex;align-items:center;justify-content:center;font-size:11px;color:#fffefa;font-weight:700;flex:none;">민</div>
+          <span style="flex:1;font-size:12px;font-weight:600;">민지</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:var(--surface);border:1px solid var(--line);">
+          <div style="width:28px;height:28px;border-radius:50%;background:#b3432f;display:flex;align-items:center;justify-content:center;font-size:11px;color:#fffefa;font-weight:700;flex:none;">지</div>
+          <span style="flex:1;font-size:12px;font-weight:600;">지훈</span>
+        </div>
+      </div>
+
+      <!-- invite -->
+      <div style="display:flex;flex-direction:column;gap:10px;padding:16px;border-radius:16px;background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow);">
+        <div style="font-size:11.5px;font-weight:600;color:var(--ink-soft);">초대 코드</div>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <div style="flex:1;text-align:center;padding:12px;border-radius:12px;background:var(--surface-2);font-size:18px;font-weight:700;letter-spacing:0.08em;">PJG-4X9K</div>
+          <button style="width:44px;height:44px;border-radius:12px;background:var(--accent);border:none;display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none;">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fbfdf5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"></rect><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"></path></svg>
+          </button>
+        </div>
+        <div style="font-size:10px;color:var(--ink-faint);line-height:1.6;">유효기간 7일 · 최대 30명 · 재발급하면 이전 링크는 자동으로 무효화돼요</div>
+        <button style="width:100%;padding:10px;border-radius:100px;background:none;border:1px solid var(--line);font-size:11.5px;font-weight:600;color:var(--ink-soft);cursor:pointer;">초대 링크 재발급</button>
+      </div>
+
+      <button style="width:100%;padding:14px;border-radius:100px;background:var(--accent);color:var(--accent-ink);border:none;font-size:13.5px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 10px 22px -8px rgba(92,174,52,0.45);cursor:pointer;">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#fbfdf5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 20l-6-3V4l6 3 6-3 6 3v13l-6-3-6 3z"></path><path d="M9 7v13M15 4v13"></path></svg>
+        공유 지도 보기
+      </button>
+    </div>
+
+  </div>
+
+</div>
+</x-dc>
+</body>
+</html>

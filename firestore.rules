@@ -1,0 +1,36 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    // Q14 결정: 관리자는 이메일 화이트리스트로 판별합니다.
+    // 운영자가 늘어나면 이 배열에 이메일을 추가하세요.
+    function isAdminEmail() {
+      return isSignedIn() && request.auth.token.email in ['ricepop@gmail.com'];
+    }
+
+    // 전국 시/군/구 마스터 데이터 — 읽기는 전체 공개(비로그인 룰렛 포함), 쓰기는 관리자만.
+    match /regions/{regionId} {
+      allow read: if true;
+      allow write: if isAdminEmail();
+    }
+
+    // 사용자 본인 데이터만 읽고 쓸 수 있습니다.
+    match /users/{uid} {
+      allow read, write: if isSignedIn() && request.auth.uid == uid;
+
+      match /spinLog/{logId} {
+        allow read, write: if isSignedIn() && request.auth.uid == uid;
+      }
+      match /trips/{tripId} {
+        allow read, write: if isSignedIn() && request.auth.uid == uid;
+      }
+      match /savedFilters/{filterId} {
+        allow read, write: if isSignedIn() && request.auth.uid == uid;
+      }
+    }
+  }
+}

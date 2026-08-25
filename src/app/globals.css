@@ -1,0 +1,49 @@
+:root {
+  --bg: #f6f9f0;
+  --surface: #fffefa;
+  --surface-2: #e9f1dc;
+  --ink: #26301e;
+  --ink-soft: #5b6a4d;
+  --ink-faint: #8a9576;
+  --line: #dae5c9;
+  --accent: #5cae34;
+  --accent-ink: #fbfdf5;
+  --accent-soft: #e2f2d3;
+  --shadow: 0 1px 2px rgba(38, 48, 30, 0.05), 0 10px 24px -12px rgba(38, 48, 30, 0.22);
+
+  --font-sans: var(--font-jetbrains-mono), var(--font-noto-sans-kr), monospace;
+}
+
+html {
+  height: 100%;
+}
+
+html,
+body {
+  max-width: 100vw;
+  overflow-x: hidden;
+}
+
+body {
+  min-height: 100%;
+  color: var(--ink);
+  background: var(--bg);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+* {
+  box-sizing: border-box;
+  padding: 0;
+  margin: 0;
+}
+
+a {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+button {
+  font-family: inherit;
+}

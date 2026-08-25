@@ -1,0 +1,183 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#f6f9f0; --surface:#fffefa; --surface-2:#e9f1dc;
+      --ink:#26301e; --ink-soft:#5b6a4d; --ink-faint:#8a9576;
+      --line:#dae5c9; --accent:#5cae34; --accent-ink:#fbfdf5; --accent-soft:#e2f2d3;
+      --shadow: 0 1px 2px rgba(38,48,30,.05), 0 10px 24px -12px rgba(38,48,30,.22);
+    }
+    *{ box-sizing:border-box; }
+    body{ margin:0; }
+    button{ font-family:inherit; }
+    ::-webkit-scrollbar{ display:none; }
+  </style>
+</helmet>
+
+<div style="width:390px;height:844px;background:var(--bg);position:relative;overflow:hidden;font-family:'JetBrains Mono','Noto Sans KR',monospace;color:var(--ink);display:flex;flex-direction:column;">
+
+  <!-- header -->
+  <div style="display:flex;align-items:center;justify-content:space-between;padding:20px 20px 14px;flex:none;border-bottom:1px solid var(--line);">
+    <button style="width:36px;height:36px;border-radius:50%;background:var(--surface);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;flex:none;">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#26301e" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M15 6l-6 6 6 6"></path>
+      </svg>
+    </button>
+    <div style="font-size:14.5px;font-weight:700;">조건 설정</div>
+    <button style="background:none;border:none;font-size:12px;color:var(--ink-faint);cursor:pointer;padding:6px;">초기화</button>
+  </div>
+
+  <!-- scrollable body -->
+  <div style="flex:1;overflow-y:auto;padding:22px 20px 16px;display:flex;flex-direction:column;gap:28px;min-height:0;">
+
+    <!-- region -->
+    <div style="display:flex;flex-direction:column;gap:11px;">
+      <div>
+        <div style="font-size:13px;font-weight:700;">권역 선택</div>
+        <div style="font-size:10.5px;color:var(--ink-faint);margin-top:3px;">여러 권역을 함께 선택할 수 있어요</div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;">
+        <div style="display:flex;align-items:center;gap:8px;padding:11px 12px;border-radius:12px;background:var(--accent-soft);border:1.5px solid var(--accent);">
+          <span style="width:8px;height:8px;border-radius:50%;background:#3c6d8c;flex:none;"></span>
+          <span style="font-size:12px;font-weight:600;flex:1;">수도권</span>
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#5cae34" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4 10-10"></path></svg>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;padding:11px 12px;border-radius:12px;background:var(--accent-soft);border:1.5px solid var(--accent);">
+          <span style="width:8px;height:8px;border-radius:50%;background:#4f8f82;flex:none;"></span>
+          <span style="font-size:12px;font-weight:600;flex:1;">강원</span>
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#5cae34" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4 10-10"></path></svg>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;padding:11px 12px;border-radius:12px;background:var(--accent-soft);border:1.5px solid var(--accent);">
+          <span style="width:8px;height:8px;border-radius:50%;background:#c99a3c;flex:none;"></span>
+          <span style="font-size:12px;font-weight:600;flex:1;">충청</span>
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#5cae34" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4 10-10"></path></svg>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;padding:11px 12px;border-radius:12px;background:var(--accent-soft);border:1.5px solid var(--accent);">
+          <span style="width:8px;height:8px;border-radius:50%;background:#d95a2b;flex:none;"></span>
+          <span style="font-size:12px;font-weight:600;flex:1;">전라</span>
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#5cae34" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4 10-10"></path></svg>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;padding:11px 12px;border-radius:12px;background:var(--accent-soft);border:1.5px solid var(--accent);">
+          <span style="width:8px;height:8px;border-radius:50%;background:#b3432f;flex:none;"></span>
+          <span style="font-size:12px;font-weight:600;flex:1;">경상</span>
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#5cae34" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4 10-10"></path></svg>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;padding:11px 12px;border-radius:12px;background:var(--accent-soft);border:1.5px solid var(--accent);">
+          <span style="width:8px;height:8px;border-radius:50%;background:#e07a3f;flex:none;"></span>
+          <span style="font-size:12px;font-weight:600;flex:1;">제주</span>
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#5cae34" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4 10-10"></path></svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- distance -->
+    <div style="display:flex;flex-direction:column;gap:11px;">
+      <div>
+        <div style="font-size:13px;font-weight:700;">거리 필터</div>
+        <div style="font-size:10.5px;color:var(--ink-faint);margin-top:3px;">출발지 기준으로 룰렛 대상을 좁혀요</div>
+      </div>
+      <div style="display:flex;gap:6px;">
+        <div style="flex:1;text-align:center;padding:9px 0;border-radius:10px;background:var(--accent);color:var(--accent-ink);font-size:11.5px;font-weight:700;">전체</div>
+        <div style="flex:1;text-align:center;padding:9px 0;border-radius:10px;background:var(--surface);border:1px solid var(--line);color:var(--ink-soft);font-size:11.5px;font-weight:600;">가까운</div>
+        <div style="flex:1;text-align:center;padding:9px 0;border-radius:10px;background:var(--surface);border:1px solid var(--line);color:var(--ink-soft);font-size:11.5px;font-weight:600;">중간</div>
+        <div style="flex:1;text-align:center;padding:9px 0;border-radius:10px;background:var(--surface);border:1px solid var(--line);color:var(--ink-soft);font-size:11.5px;font-weight:600;">먼 거리</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:11px;padding:13px 14px;border-radius:14px;background:var(--surface);border:1px solid var(--line);">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#5cae34" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex:none;">
+          <path d="M12 21s-7-6.1-7-11a7 7 0 0 1 14 0c0 4.9-7 11-7 11z"></path>
+          <circle cx="12" cy="10" r="2.5"></circle>
+        </svg>
+        <div style="flex:1;min-width:0;">
+          <div style="font-size:12px;font-weight:600;">현재 위치 자동 감지</div>
+          <div style="font-size:10.5px;color:var(--ink-faint);margin-top:2px;">서울특별시 강남구 부근</div>
+        </div>
+        <div style="width:38px;height:21px;border-radius:100px;background:var(--accent);position:relative;flex:none;">
+          <div style="width:17px;height:17px;border-radius:50%;background:#fffefa;position:absolute;top:2px;right:2px;box-shadow:0 1px 2px rgba(42,36,32,0.25);"></div>
+        </div>
+      </div>
+      <button style="display:flex;align-items:center;justify-content:space-between;background:none;border:none;padding:2px 4px;cursor:pointer;">
+        <span style="font-size:11.5px;color:var(--ink-soft);text-decoration:underline;text-underline-offset:3px;">출발지 직접 선택하기</span>
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#8a9576" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"></path></svg>
+      </button>
+    </div>
+
+    <!-- exclude -->
+    <div style="display:flex;flex-direction:column;gap:11px;">
+      <div>
+        <div style="font-size:13px;font-weight:700;">제외 지역</div>
+        <div style="font-size:10.5px;color:var(--ink-faint);margin-top:3px;">룰렛에서 빼고 싶은 지역을 선택하세요</div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <div style="display:flex;align-items:center;gap:6px;padding:7px 10px 7px 13px;border-radius:100px;background:#f6ded7;border:1px solid rgba(179,67,47,0.28);">
+          <span style="font-size:11.5px;color:#b3432f;font-weight:500;">제주도</span>
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#b3432f" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;padding:7px 10px 7px 13px;border-radius:100px;background:#f6ded7;border:1px solid rgba(179,67,47,0.28);">
+          <span style="font-size:11.5px;color:#b3432f;font-weight:500;">울릉도</span>
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#b3432f" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+        </div>
+        <div style="display:flex;align-items:center;gap:5px;padding:7px 12px;border-radius:100px;border:1.5px dashed var(--line);color:var(--ink-faint);font-size:11.5px;">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#8a9576" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"></path></svg>
+          지역 추가
+        </div>
+      </div>
+    </div>
+
+    <!-- trip nature -->
+    <div style="display:flex;flex-direction:column;gap:11px;">
+      <div>
+        <div style="font-size:13px;font-weight:700;">여행 성격</div>
+        <div style="font-size:10.5px;color:var(--ink-faint);margin-top:3px;">AI 일정 추천에 활용돼요</div>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 6px;border-radius:14px;background:var(--surface);border:1px solid var(--line);">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#5b6a4d" stroke-width="2" stroke-linecap="round">
+            <circle cx="12" cy="12" r="4.5"></circle>
+            <path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"></path>
+          </svg>
+          <span style="font-size:11px;color:var(--ink-soft);font-weight:600;">당일치기</span>
+        </div>
+        <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 6px;border-radius:14px;background:var(--accent);border:none;">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fbfdf5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"></path>
+          </svg>
+          <span style="font-size:11px;color:var(--accent-ink);font-weight:700;">1박 2일</span>
+        </div>
+        <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 6px;border-radius:14px;background:var(--surface);border:1px solid var(--line);">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#5b6a4d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3.5" y="5" width="17" height="15" rx="2.5"></rect>
+            <path d="M3.5 9.5h17M8 3v3.6M16 3v3.6"></path>
+          </svg>
+          <span style="font-size:11px;color:var(--ink-soft);font-weight:600;">2박 이상</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- footer cta -->
+  <div style="flex:none;padding:14px 20px 24px;border-top:1px solid var(--line);background:var(--bg);display:flex;flex-direction:column;gap:10px;">
+    <button style="width:100%;padding:15px;border-radius:100px;background:var(--accent);color:var(--accent-ink);border:none;font-size:14.5px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 10px 22px -8px rgba(92,174,52,0.45);cursor:pointer;">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fbfdf5" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 12a9 9 0 1 1-3-6.7"></path>
+        <path d="M21 3v5h-5"></path>
+      </svg>
+      이 조건으로 룰렛 돌리기
+    </button>
+    <button style="background:none;border:none;font-size:11.5px;color:var(--ink-faint);text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:2px;">조건 없이 전체 돌리기</button>
+  </div>
+
+</div>
+</x-dc>
+</body>
+</html>
