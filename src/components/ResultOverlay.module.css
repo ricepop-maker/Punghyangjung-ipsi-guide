@@ -1,0 +1,291 @@
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  justify-content: center;
+  background: var(--bg);
+}
+
+.shell {
+  width: 100%;
+  max-width: 480px;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 20px 0;
+  flex: none;
+}
+
+.iconButton {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  cursor: pointer;
+  flex: none;
+}
+
+.headerTitle {
+  font-size: 11.5px;
+  color: var(--ink-faint);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.headerSpacer {
+  width: 36px;
+  flex: none;
+}
+
+.celebration {
+  flex: none;
+  padding: 22px 20px 4px;
+  text-align: center;
+}
+
+.celebrationTitle {
+  font-size: 19px;
+  font-weight: 700;
+  margin: 0 0 5px;
+}
+
+.celebrationSubtext {
+  font-size: 12px;
+  color: var(--ink-soft);
+  margin: 0;
+}
+
+.cardArea {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 18px 20px;
+  min-height: 0;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  overflow: hidden;
+  box-shadow: var(--shadow);
+}
+
+.cardBanner {
+  height: 140px;
+  background: linear-gradient(135deg, var(--accent-soft), #f3e6c9);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cardBody {
+  padding: 20px 22px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.cardGroup {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.cardGroupLabel {
+  font-size: 11px;
+  color: var(--ink-faint);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.cardName {
+  font-size: 25px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.cardNote {
+  font-size: 12.5px;
+  color: var(--ink-soft);
+  line-height: 1.6;
+}
+
+.actions {
+  flex: none;
+  padding: 4px 20px 26px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.primaryButton {
+  width: 100%;
+  padding: 15px;
+  border-radius: 100px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  border: none;
+  font-size: 14.5px;
+  font-weight: 700;
+  box-shadow: 0 10px 22px -8px rgba(92, 174, 52, 0.45);
+  cursor: pointer;
+}
+
+.primaryButton:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.secondaryButton {
+  width: 100%;
+  padding: 13px;
+  border-radius: 100px;
+  background: var(--surface);
+  color: var(--ink-soft);
+  border: 1px solid var(--line);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.actionHint {
+  text-align: center;
+  font-size: 10.5px;
+  color: var(--ink-faint);
+  margin-top: 2px;
+}
+
+.errorText {
+  text-align: center;
+  font-size: 11.5px;
+  color: #b3432f;
+  margin: 0;
+}
+
+/* login bottom sheet */
+.scrim {
+  position: absolute;
+  inset: 0;
+  background: rgba(30, 24, 18, 0.5);
+}
+
+.sheet {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: var(--surface);
+  border-radius: 26px 26px 0 0;
+  padding: 12px 24px 30px;
+  box-shadow: 0 -16px 44px -10px rgba(30, 24, 18, 0.4);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.sheetHandle {
+  width: 38px;
+  height: 4px;
+  border-radius: 100px;
+  background: var(--line);
+  margin: 0 auto;
+  flex: none;
+}
+
+.sheetRegionChip {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: var(--accent-soft);
+  flex: none;
+}
+
+.sheetRegionText {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.sheetRegionLabel {
+  font-size: 10.5px;
+  color: var(--ink-soft);
+}
+
+.sheetRegionName {
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--ink);
+}
+
+.sheetHeading {
+  font-size: 16.5px;
+  font-weight: 700;
+  line-height: 1.5;
+  margin: 0;
+}
+
+.sheetSubtext {
+  font-size: 12.5px;
+  color: var(--ink-soft);
+  margin: 6px 0 0;
+  line-height: 1.5;
+}
+
+.googleButton {
+  width: 100%;
+  padding: 13px;
+  border-radius: 100px;
+  background: #ffffff;
+  border: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+  box-shadow: var(--shadow);
+  cursor: pointer;
+}
+
+.googleButton:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.laterButton {
+  background: none;
+  border: none;
+  font-size: 12.5px;
+  color: var(--ink-faint);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  padding: 2px;
+  cursor: pointer;
+  align-self: center;
+}
+
+.legalText {
+  font-size: 10px;
+  color: var(--ink-faint);
+  text-align: center;
+  margin: 0;
+  line-height: 1.5;
+}

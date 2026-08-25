@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
+import { ResultOverlay } from "@/components/ResultOverlay";
 import { RouletteWheel } from "@/components/RouletteWheel";
 import { useAuth } from "@/lib/auth-context";
 import { isDefaultFilter, useFilter, type FilterState } from "@/lib/filter-context";
@@ -94,6 +95,15 @@ export default function Home() {
     setPendingIndex(null);
   }
 
+  function handleDismissResult() {
+    setResultRegion(null);
+  }
+
+  function handleRespinFromResult() {
+    setResultRegion(null);
+    handleSpin();
+  }
+
   function handleAvatarClick() {
     if (loading) return;
     if (user) {
@@ -173,16 +183,6 @@ export default function Home() {
         </button>
       </div>
 
-      {resultRegion && (
-        <div className={styles.resultPanel}>
-          <span className={styles.dot} style={{ background: REGION_GROUP_MAP[resultRegion.regionGroup].color, width: 8, height: 8 }} />
-          <div>
-            <div className={styles.resultLabel}>당첨!</div>
-            <div className={styles.resultName}>{resultRegion.name}</div>
-          </div>
-        </div>
-      )}
-
       <div className={styles.history}>
         <div className={styles.historyTitle}>최근 당첨 지역</div>
         {history.length === 0 ? (
@@ -198,6 +198,17 @@ export default function Home() {
           </div>
         )}
       </div>
+
+      {resultRegion && (
+        <ResultOverlay
+          region={resultRegion}
+          user={user}
+          filter={filter}
+          onSignIn={signInWithGoogle}
+          onDismiss={handleDismissResult}
+          onRespin={handleRespinFromResult}
+        />
+      )}
     </main>
   );
 }

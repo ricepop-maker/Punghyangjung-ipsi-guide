@@ -172,28 +172,6 @@
   cursor: default;
 }
 
-.resultPanel {
-  margin: 12px 20px 0;
-  padding: 12px 14px;
-  border-radius: 14px;
-  background: var(--accent-soft);
-  border: 1px solid var(--accent);
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex: none;
-}
-
-.resultLabel {
-  font-size: 10.5px;
-  color: var(--ink-soft);
-}
-
-.resultName {
-  font-size: 15px;
-  font-weight: 700;
-}
-
 .history {
   padding: 14px 20px 24px;
   flex: none;
