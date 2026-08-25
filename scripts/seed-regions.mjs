@@ -1,11 +1,17 @@
-// 전국 시/군/구(약 250개) 마스터 데이터를 Firestore `regions` 컬렉션에 시딩합니다.
+// 전국 시/군/구 마스터 데이터를 Firestore `regions` 컬렉션에 시딩합니다.
+//
+// 특별시·광역시(서울/부산/대구/인천/광주/대전/울산)는 자치구·군으로 나누지 않고
+// 도시 하나를 지역 하나로 취급합니다. 그 외(경기·강원·충청·전라·경상 등 "도"의
+// 일반 시/군/구, 그리고 제주특별자치도의 제주시/서귀포시)는 기존대로 유지합니다.
 //
 // 데이터 출처: southkorea/southkorea-maps (통계청 2018년 행정구역 경계, MIT 유사 공개 데이터)
-// 좌표는 각 시/군/구 폴리곤의 중심점(centroid)으로 근사 계산합니다.
+// 좌표는 각 폴리곤의 중심점(centroid)으로 근사 계산합니다.
 //
 // 사용법:
 //   GOOGLE_APPLICATION_CREDENTIALS=./serviceAccountKey.json node scripts/seed-regions.mjs
 //   (또는 이 파일과 같은 위치에 serviceAccountKey.json을 두면 자동으로 찾습니다)
+//
+// 실행할 때마다 기존 regions 컬렉션을 전부 지우고 다시 씁니다(전체 재시딩).
 
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
@@ -17,6 +23,13 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 const MUNICIPALITIES_URL =
   "https://raw.githubusercontent.com/southkorea/southkorea-maps/master/kostat/2018/json/skorea-municipalities-2018-geo.json";
+const PROVINCES_URL =
+  "https://raw.githubusercontent.com/southkorea/southkorea-maps/master/kostat/2018/json/skorea-provinces-2018-geo.json";
+
+// 자치구·군으로 쪼개지 않고 도시 하나로 합칠 특별시·광역시(시/도 코드 2자리).
+// 세종특별자치시(29)는 원본 데이터에 이미 산하 구분 없이 1개 지역으로만 들어있어 해당 없음.
+// 제주특별자치도(39)는 "도"이고 제주시/서귀포시 2개 시로만 나뉘어 있어 지금처럼 유지.
+const METRO_MERGE_CODES = ["11", "21", "22", "23", "24", "25", "26"];
 
 // 시/도 코드(행정구역 코드 앞 2자리) → 권역 그룹. Main.dc.html 목업 및 설계문서와 동일한 6개 그룹입니다.
 const PROVINCE_CODE_TO_GROUP = {
@@ -94,21 +107,45 @@ async function loadMunicipalities() {
   const res = await fetch(MUNICIPALITIES_URL);
   if (!res.ok) throw new Error(`municipalities fetch failed: ${res.status}`);
   const geojson = await res.json();
-  return geojson.features.map((f) => {
-    const code = f.properties.code;
-    const provinceCode = code.slice(0, 2);
-    const group = PROVINCE_CODE_TO_GROUP[provinceCode];
-    if (!group) throw new Error(`알 수 없는 시/도 코드: ${provinceCode} (${f.properties.name})`);
-    const { lat, lng } = centroid(f.geometry);
-    return {
-      id: code,
-      name: f.properties.name,
-      regionGroup: group,
-      sido: PROVINCE_CODE_TO_SIDO[provinceCode],
-      lat: Math.round(lat * 1e6) / 1e6,
-      lng: Math.round(lng * 1e6) / 1e6,
-    };
-  });
+  return geojson.features
+    .filter((f) => !METRO_MERGE_CODES.includes(f.properties.code.slice(0, 2)))
+    .map((f) => {
+      const code = f.properties.code;
+      const provinceCode = code.slice(0, 2);
+      const group = PROVINCE_CODE_TO_GROUP[provinceCode];
+      if (!group) throw new Error(`알 수 없는 시/도 코드: ${provinceCode} (${f.properties.name})`);
+      const { lat, lng } = centroid(f.geometry);
+      return {
+        id: code,
+        name: f.properties.name,
+        regionGroup: group,
+        sido: PROVINCE_CODE_TO_SIDO[provinceCode],
+        lat: Math.round(lat * 1e6) / 1e6,
+        lng: Math.round(lng * 1e6) / 1e6,
+      };
+    });
+}
+
+// 특별시·광역시는 자치구·군 대신 도시 전체 폴리곤(시/도 레벨 데이터) 하나로 시딩합니다.
+async function loadMetroCities() {
+  const res = await fetch(PROVINCES_URL);
+  if (!res.ok) throw new Error(`provinces fetch failed: ${res.status}`);
+  const geojson = await res.json();
+  return geojson.features
+    .filter((f) => METRO_MERGE_CODES.includes(f.properties.code))
+    .map((f) => {
+      const code = f.properties.code;
+      const group = PROVINCE_CODE_TO_GROUP[code];
+      const { lat, lng } = centroid(f.geometry);
+      return {
+        id: code,
+        name: PROVINCE_CODE_TO_SIDO[code],
+        regionGroup: group,
+        sido: PROVINCE_CODE_TO_SIDO[code],
+        lat: Math.round(lat * 1e6) / 1e6,
+        lng: Math.round(lng * 1e6) / 1e6,
+      };
+    });
 }
 
 function resolveCredential() {
@@ -127,15 +164,33 @@ function resolveCredential() {
   );
 }
 
+async function clearExistingRegions(db) {
+  const snap = await db.collection("regions").get();
+  if (snap.empty) return;
+  const chunkSize = 400;
+  const docs = snap.docs;
+  for (let i = 0; i < docs.length; i += chunkSize) {
+    const batch = db.batch();
+    for (const d of docs.slice(i, i + chunkSize)) batch.delete(d.ref);
+    await batch.commit();
+  }
+  console.log(`  기존 ${docs.length}개 지역 삭제 완료`);
+}
+
 async function main() {
   const credential = resolveCredential();
   initializeApp({ credential });
   const db = getFirestore();
 
-  console.log("시/군/구 데이터를 내려받는 중...");
-  const regions = await loadMunicipalities();
-  console.log(`총 ${regions.length}개 지역. Firestore에 쓰는 중...`);
+  console.log("시/군/구 + 특별시·광역시 데이터를 내려받는 중...");
+  const [municipalities, metroCities] = await Promise.all([loadMunicipalities(), loadMetroCities()]);
+  const regions = [...municipalities, ...metroCities];
+  console.log(`총 ${regions.length}개 지역 (일반 시/군/구 ${municipalities.length}개 + 특별시·광역시 ${metroCities.length}개)`);
 
+  console.log("기존 regions 컬렉션을 지우는 중...");
+  await clearExistingRegions(db);
+
+  console.log("Firestore에 쓰는 중...");
   const chunkSize = 400; // Firestore batch limit(500)보다 여유 있게
   for (let i = 0; i < regions.length; i += chunkSize) {
     const batch = db.batch();
