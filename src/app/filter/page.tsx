@@ -3,10 +3,13 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
+import { useAuth } from "@/lib/auth-context";
 import { DEFAULT_FILTER, type FilterState, type TripLength, useFilter } from "@/lib/filter-context";
 import type { DistanceBand } from "@/lib/geo";
 import { REGION_GROUPS, type RegionGroupId } from "@/lib/regions";
+import type { SavedFilterEntry } from "@/lib/saved-filters";
 import { useActiveRegions } from "@/lib/use-active-regions";
+import { useSavedFilters } from "@/lib/use-saved-filters";
 import styles from "./page.module.css";
 
 const DISTANCE_OPTIONS: { id: DistanceBand; label: string }[] = [
@@ -58,13 +61,18 @@ function SpinIcon() {
 
 export default function FilterPage() {
   const router = useRouter();
+  const { user } = useAuth();
   const { filter, setFilter } = useFilter();
   const { regions } = useActiveRegions();
+  const { presets, savePreset, deletePreset } = useSavedFilters(user);
   const [draft, setDraft] = useState<FilterState>(filter);
   const [locating, setLocating] = useState(false);
   const [locationError, setLocationError] = useState<string | null>(null);
   const [manualPickerOpen, setManualPickerOpen] = useState(false);
   const [excludeQuery, setExcludeQuery] = useState("");
+  const [presetSaveOpen, setPresetSaveOpen] = useState(false);
+  const [presetLabel, setPresetLabel] = useState("");
+  const [presetSaving, setPresetSaving] = useState(false);
 
   const regionById = useMemo(() => {
     const map = new Map<string, string>();
@@ -139,6 +147,32 @@ export default function FilterPage() {
     setDraft((d) => ({ ...d, excludedRegionIds: d.excludedRegionIds.filter((x) => x !== id) }));
   }
 
+  function applyPreset(preset: SavedFilterEntry) {
+    setDraft((d) => ({
+      ...d,
+      selectedGroups: preset.selectedGroups,
+      distanceBand: preset.distanceBand,
+      excludedRegionIds: preset.excludedRegionIds,
+      tripLength: preset.tripLength,
+    }));
+    if (preset.distanceBand !== "all" && !draft.origin && !locating) {
+      requestGeolocation();
+    }
+  }
+
+  async function handleSavePreset() {
+    const label = presetLabel.trim();
+    if (!label || presetSaving) return;
+    setPresetSaving(true);
+    try {
+      await savePreset(label, draft);
+      setPresetLabel("");
+      setPresetSaveOpen(false);
+    } finally {
+      setPresetSaving(false);
+    }
+  }
+
   function applyAndGo() {
     setFilter(draft);
     router.push("/");
@@ -162,6 +196,61 @@ export default function FilterPage() {
       </div>
 
       <div className={styles.body}>
+        <div className={styles.section}>
+          <div>
+            <div className={styles.sectionTitle}>저장된 조건</div>
+            <div className={styles.sectionSubtitle}>
+              {user ? "자주 쓰는 조건을 저장하고 바로 적용하세요" : "로그인하면 자주 쓰는 조건을 저장하고 관리할 수 있어요"}
+            </div>
+          </div>
+          {user && (
+            <>
+              {presets.length > 0 && (
+                <div className={styles.chipRow}>
+                  {presets.map((preset) => (
+                    <span key={preset.id} className={styles.presetChip}>
+                      <button type="button" className={styles.presetChipLabel} onClick={() => applyPreset(preset)}>
+                        {preset.label}
+                      </button>
+                      <button
+                        type="button"
+                        className={styles.presetDeleteButton}
+                        aria-label={`${preset.label} 삭제`}
+                        onClick={() => void deletePreset(preset.id)}
+                      >
+                        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#5b6a4d" strokeWidth={2.6} strokeLinecap="round">
+                          <path d="M6 6l12 12M18 6L6 18" />
+                        </svg>
+                      </button>
+                    </span>
+                  ))}
+                </div>
+              )}
+              {presetSaveOpen ? (
+                <div className={styles.presetSaveRow}>
+                  <input
+                    className={styles.presetInput}
+                    placeholder="예: 주말 당일치기 · 수도권"
+                    value={presetLabel}
+                    onChange={(e) => setPresetLabel(e.target.value)}
+                    autoFocus
+                  />
+                  <button type="button" className={styles.presetSaveButton} onClick={() => void handleSavePreset()} disabled={!presetLabel.trim() || presetSaving}>
+                    저장
+                  </button>
+                  <button type="button" className={styles.presetCancelButton} onClick={() => setPresetSaveOpen(false)}>
+                    취소
+                  </button>
+                </div>
+              ) : (
+                <button type="button" className={styles.presetAddButton} onClick={() => setPresetSaveOpen(true)}>
+                  + 현재 조건 저장
+                </button>
+              )}
+            </>
+          )}
+        </div>
+
         <div className={styles.section}>
           <div>
             <div className={styles.sectionTitle}>권역 선택</div>

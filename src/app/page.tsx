@@ -10,6 +10,7 @@ import { isDefaultFilter, useFilter, type FilterState } from "@/lib/filter-conte
 import { distanceKm, matchesDistanceBand } from "@/lib/geo";
 import { REGION_GROUPS, REGION_GROUP_MAP, type Region } from "@/lib/regions";
 import { useActiveRegions } from "@/lib/use-active-regions";
+import { useSpinHistory } from "@/lib/use-spin-history";
 import { computeSpinRotation } from "@/lib/wheel-geometry";
 import styles from "./page.module.css";
 
@@ -71,7 +72,7 @@ export default function Home() {
   const [spinning, setSpinning] = useState(false);
   const [resultRegion, setResultRegion] = useState<Region | null>(null);
   const [pendingIndex, setPendingIndex] = useState<number | null>(null);
-  const [history, setHistory] = useState<Region[]>([]);
+  const { history, recordSpin } = useSpinHistory(user);
 
   const filteredRegions = useMemo(() => {
     if (!regions) return null;
@@ -101,7 +102,7 @@ export default function Home() {
     const region = filteredRegions[pendingIndex];
     setSpinning(false);
     setResultRegion(region);
-    setHistory((prev) => [region, ...prev].slice(0, 5));
+    recordSpin(region);
     setPendingIndex(null);
   }
 
@@ -206,10 +207,10 @@ export default function Home() {
           <div className={styles.historyEmpty}>아직 돌린 기록이 없어요</div>
         ) : (
           <div className={styles.historyList}>
-            {history.map((r, i) => (
-              <span key={`${r.id}-${i}`} className={styles.historyChip}>
-                <span className={styles.dot} style={{ background: REGION_GROUP_MAP[r.regionGroup].color }} />
-                {r.name}
+            {history.map((r) => (
+              <span key={r.id} className={styles.historyChip}>
+                <span className={styles.dot} style={{ background: r.regionGroupColor }} />
+                {r.regionName}
               </span>
             ))}
           </div>
