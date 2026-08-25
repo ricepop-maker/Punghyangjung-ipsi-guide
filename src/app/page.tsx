@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { ResultOverlay } from "@/components/ResultOverlay";
 import { RouletteWheel } from "@/components/RouletteWheel";
+import { isAdminUser } from "@/lib/admin";
 import { useAuth } from "@/lib/auth-context";
 import { isDefaultFilter, useFilter, type FilterState } from "@/lib/filter-context";
 import { distanceKm, matchesDistanceBand } from "@/lib/geo";
@@ -40,6 +41,15 @@ function PersonIcon() {
     <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#5b6a4d" strokeWidth={2} strokeLinecap="round">
       <circle cx="12" cy="8" r="4" />
       <path d="M4 20c0-4.4 3.6-7 8-7s8 2.6 8 7" />
+    </svg>
+  );
+}
+
+function GearIcon() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5b6a4d" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+      <circle cx="12" cy="12" r="3" />
+      <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
     </svg>
   );
 }
@@ -120,14 +130,21 @@ export default function Home() {
           <CompassMark />
           <span className={styles.logoText}>풍향중 입시가이드</span>
         </div>
-        <button className={styles.iconButton} onClick={handleAvatarClick} aria-label={user ? "로그아웃" : "로그인"}>
-          {user?.photoURL ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img className={styles.avatarImg} src={user.photoURL} alt="" />
-          ) : (
-            <PersonIcon />
+        <div className={styles.topbarActions}>
+          {isAdminUser(user) && (
+            <Link href="/admin" className={styles.iconButton} aria-label="관리자">
+              <GearIcon />
+            </Link>
           )}
-        </button>
+          <button className={styles.iconButton} onClick={handleAvatarClick} aria-label={user ? "로그아웃" : "로그인"}>
+            {user?.photoURL ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img className={styles.avatarImg} src={user.photoURL} alt="" />
+            ) : (
+              <PersonIcon />
+            )}
+          </button>
+        </div>
       </div>
 
       {!loading && !user && (
