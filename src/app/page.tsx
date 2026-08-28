@@ -11,6 +11,7 @@ import { distanceKm, matchesDistanceBand } from "@/lib/geo";
 import { REGION_GROUPS, REGION_GROUP_MAP, type Region } from "@/lib/regions";
 import { useActiveRegions } from "@/lib/use-active-regions";
 import { useSpinHistory } from "@/lib/use-spin-history";
+import { useTrips } from "@/lib/use-trips";
 import { computeSpinRotation } from "@/lib/wheel-geometry";
 import styles from "./page.module.css";
 
@@ -24,6 +25,7 @@ function describeFilter(filter: FilterState): string {
       : filter.selectedGroups.map((id) => REGION_GROUP_MAP[id].name).join(",");
   const parts = [groupsLabel, DISTANCE_BAND_LABEL[filter.distanceBand]];
   if (filter.excludedRegionIds.length > 0) parts.push(`제외 ${filter.excludedRegionIds.length}곳`);
+  if (filter.excludeVisited) parts.push("다녀온 곳 제외");
   return parts.join(" · ");
 }
 
@@ -64,6 +66,26 @@ function SpinIcon() {
   );
 }
 
+function MapPinIcon() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5b6a4d" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+      <path d="M12 21s-7-6.1-7-11a7 7 0 0 1 14 0c0 4.9-7 11-7 11z" />
+      <circle cx="12" cy="10" r="2.5" />
+    </svg>
+  );
+}
+
+function GroupIcon() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5b6a4d" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+      <path d="M17 21v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2" />
+      <circle cx="10" cy="7" r="4" />
+      <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+      <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+    </svg>
+  );
+}
+
 export default function Home() {
   const { user, loading, signInWithGoogle, signOut } = useAuth();
   const { regions, error: regionsError } = useActiveRegions();
@@ -73,19 +95,26 @@ export default function Home() {
   const [resultRegion, setResultRegion] = useState<Region | null>(null);
   const [pendingIndex, setPendingIndex] = useState<number | null>(null);
   const { history, recordSpin } = useSpinHistory(user);
+  const trips = useTrips(user);
+
+  const visitedRegionIds = useMemo(
+    () => new Set(trips.filter((t) => t.status === "visited").map((t) => t.regionId)),
+    [trips]
+  );
 
   const filteredRegions = useMemo(() => {
     if (!regions) return null;
     return regions.filter((r) => {
       if (!filter.selectedGroups.includes(r.regionGroup)) return false;
       if (filter.excludedRegionIds.includes(r.id)) return false;
+      if (filter.excludeVisited && visitedRegionIds.has(r.id)) return false;
       if (filter.distanceBand !== "all" && filter.origin) {
         const km = distanceKm(filter.origin, r);
         if (!matchesDistanceBand(km, filter.distanceBand)) return false;
       }
       return true;
     });
-  }, [regions, filter]);
+  }, [regions, filter, visitedRegionIds]);
 
   function handleSpin() {
     if (spinning || !filteredRegions || filteredRegions.length === 0) return;
@@ -132,6 +161,16 @@ export default function Home() {
           <span className={styles.logoText}>풍향중 입시가이드</span>
         </div>
         <div className={styles.topbarActions}>
+          {user && (
+            <Link href="/group" className={styles.iconButton} aria-label="그룹">
+              <GroupIcon />
+            </Link>
+          )}
+          {user && (
+            <Link href="/map" className={styles.iconButton} aria-label="다녀온 곳">
+              <MapPinIcon />
+            </Link>
+          )}
           {isAdminUser(user) && (
             <Link href="/admin" className={styles.iconButton} aria-label="관리자">
               <GearIcon />

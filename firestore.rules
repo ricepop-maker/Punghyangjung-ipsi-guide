@@ -32,5 +32,62 @@ service cloud.firestore {
         allow read, write: if isSignedIn() && request.auth.uid == uid;
       }
     }
+
+    // 9번 섹션 그룹. 멤버만 읽을 수 있고, 가입은 memberIds에 자기 자신을 정확히 1명
+    // 추가하는 형태로만 허용합니다(그 외 필드 변경 불가). 그룹 이름 변경·삭제는 MVP 범위 밖.
+    match /groups/{groupId} {
+      allow read: if isSignedIn() && request.auth.uid in resource.data.memberIds;
+      allow create: if isSignedIn()
+        && request.resource.data.ownerId == request.auth.uid
+        && request.resource.data.memberIds == [request.auth.uid]
+        && request.resource.data.memberCount == 1
+        && request.resource.data.name is string
+        && request.resource.data.name.size() > 0
+        && request.resource.data.name.size() <= 30;
+      allow update: if isSignedIn()
+        && !(request.auth.uid in resource.data.memberIds)
+        && resource.data.memberCount < 30
+        && request.resource.data.memberIds == resource.data.memberIds.concat([request.auth.uid])
+        && request.resource.data.memberCount == resource.data.memberCount + 1
+        && request.resource.data.name == resource.data.name
+        && request.resource.data.ownerId == resource.data.ownerId;
+      allow delete: if false;
+
+      match /members/{uid} {
+        allow read: if isSignedIn() && request.auth.uid in get(/databases/$(database)/documents/groups/$(groupId)).data.memberIds;
+        allow create: if isSignedIn() && request.auth.uid == uid;
+        allow update, delete: if false;
+      }
+    }
+
+    // Q13-2 결정: 초대 코드는 유효기간 7일·최대 30명, 재발급 시 이전 코드 자동 무효화.
+    // 코드→그룹 조회를 위해 로그인 사용자는 누구나 읽을 수 있어야 합니다(가입 전이라 아직 멤버가 아님).
+    match /inviteCodes/{code} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn()
+        && get(/databases/$(database)/documents/groups/$(request.resource.data.groupId)).data.ownerId == request.auth.uid
+        && request.resource.data.useCount == 0
+        && request.resource.data.active == true
+        && request.resource.data.maxUses == 30;
+      allow update: if isSignedIn() && (
+        (
+          resource.data.active == true
+          && resource.data.expiresAt > request.time
+          && resource.data.useCount < resource.data.maxUses
+          && request.resource.data.useCount == resource.data.useCount + 1
+          && request.resource.data.active == resource.data.active
+          && request.resource.data.groupId == resource.data.groupId
+          && request.resource.data.expiresAt == resource.data.expiresAt
+          && request.resource.data.maxUses == resource.data.maxUses
+        )
+        ||
+        (
+          get(/databases/$(database)/documents/groups/$(resource.data.groupId)).data.ownerId == request.auth.uid
+          && request.resource.data.active == false
+          && request.resource.data.useCount == resource.data.useCount
+        )
+      );
+      allow delete: if false;
+    }
   }
 }

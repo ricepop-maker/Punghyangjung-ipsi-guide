@@ -7,7 +7,7 @@ import { REGION_GROUP_MAP, type Region } from "@/lib/regions";
 import { confirmTrip } from "@/lib/trips";
 import styles from "./ResultOverlay.module.css";
 
-type Stage = "result" | "login" | "confirming" | "confirmed" | "error";
+type Stage = "result" | "login" | "confirming" | "confirmed" | "error" | "respin-confirm";
 
 type Props = {
   region: Region;
@@ -80,7 +80,12 @@ export function ResultOverlay({ region, user, filter, onSignIn, onDismiss, onRes
     }
   }
 
-  const showFooterActions = stage !== "confirmed";
+  function handleRespinConfirmed() {
+    setStage("result");
+    onRespin();
+  }
+
+  const isConfirmed = stage === "confirmed" || stage === "respin-confirm";
 
   return (
     <div className={styles.overlay} role="dialog" aria-modal="true">
@@ -94,9 +99,9 @@ export function ResultOverlay({ region, user, filter, onSignIn, onDismiss, onRes
         </div>
 
         <div className={styles.celebration}>
-          <p className={styles.celebrationTitle}>{stage === "confirmed" ? "여행이 확정됐어요!" : "축하해요!"}</p>
+          <p className={styles.celebrationTitle}>{isConfirmed ? "여행이 확정됐어요!" : "축하해요!"}</p>
           <p className={styles.celebrationSubtext}>
-            {stage === "confirmed" ? "AI 일정 추천은 곧 추가될 예정이에요" : "이번 여행지가 정해졌어요"}
+            {isConfirmed ? "AI 일정 추천은 곧 추가될 예정이에요" : "이번 여행지가 정해졌어요"}
           </p>
         </div>
 
@@ -116,7 +121,16 @@ export function ResultOverlay({ region, user, filter, onSignIn, onDismiss, onRes
         </div>
 
         <div className={styles.actions}>
-          {showFooterActions ? (
+          {isConfirmed ? (
+            <>
+              <button className={styles.primaryButton} onClick={onDismiss}>
+                홈으로 돌아가기
+              </button>
+              <button className={styles.secondaryButton} onClick={() => setStage("respin-confirm")}>
+                다시 돌리기
+              </button>
+            </>
+          ) : (
             <>
               {errorMessage && <p className={styles.errorText}>{errorMessage}</p>}
               <button className={styles.primaryButton} onClick={handleConfirmClick} disabled={stage === "confirming"}>
@@ -127,10 +141,6 @@ export function ResultOverlay({ region, user, filter, onSignIn, onDismiss, onRes
               </button>
               <p className={styles.actionHint}>확정하면 이동수단 · 추천 코스 · 맛집이 열려요</p>
             </>
-          ) : (
-            <button className={styles.primaryButton} onClick={onDismiss}>
-              홈으로 돌아가기
-            </button>
           )}
         </div>
 
@@ -170,6 +180,38 @@ export function ResultOverlay({ region, user, filter, onSignIn, onDismiss, onRes
                 <br />
                 동의하게 됩니다
               </p>
+            </div>
+          </>
+        )}
+
+        {stage === "respin-confirm" && (
+          <>
+            <div className={styles.scrim} onClick={() => setStage("confirmed")} />
+            <div className={styles.sheet}>
+              <div className={styles.sheetHandle} />
+              <div className={styles.sheetRegionChip}>
+                <span style={{ width: 8, height: 8, borderRadius: "50%", background: group.color, flex: "none" }} />
+                <div className={styles.sheetRegionText}>
+                  <span className={styles.sheetRegionLabel}>이미 확정한 여행</span>
+                  <span className={styles.sheetRegionName}>{region.name}</span>
+                </div>
+              </div>
+              <div>
+                <h2 className={styles.sheetHeading}>
+                  잠깐, {region.name}은
+                  <br />
+                  두고 가시게요?
+                </h2>
+                <p className={styles.sheetSubtext}>
+                  다시 돌리면 새로운 곳이 당첨돼요. {region.name} 확정 기록은 스핀 기록에 그대로 남으니 걱정 마세요.
+                </p>
+              </div>
+              <button className={styles.primaryButton} onClick={handleRespinConfirmed}>
+                그래도 다시 돌릴래요
+              </button>
+              <button className={styles.laterButton} onClick={() => setStage("confirmed")}>
+                아니요, {region.name} 갈래요
+              </button>
             </div>
           </>
         )}

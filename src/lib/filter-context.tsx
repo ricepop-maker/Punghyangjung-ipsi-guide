@@ -14,6 +14,7 @@ export type FilterState = {
   origin: Origin | null;
   excludedRegionIds: string[];
   tripLength: TripLength;
+  excludeVisited: boolean;
 };
 
 const ALL_GROUP_IDS = REGION_GROUPS.map((g) => g.id);
@@ -24,13 +25,15 @@ export const DEFAULT_FILTER: FilterState = {
   origin: null,
   excludedRegionIds: [],
   tripLength: "1n2d",
+  excludeVisited: false,
 };
 
 export function isDefaultFilter(f: FilterState): boolean {
   return (
     f.selectedGroups.length === ALL_GROUP_IDS.length &&
     f.distanceBand === "all" &&
-    f.excludedRegionIds.length === 0
+    f.excludedRegionIds.length === 0 &&
+    !f.excludeVisited
   );
 }
 

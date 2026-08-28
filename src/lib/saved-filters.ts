@@ -21,6 +21,7 @@ export type SavedFilterEntry = {
   distanceBand: FilterState["distanceBand"];
   excludedRegionIds: FilterState["excludedRegionIds"];
   tripLength: FilterState["tripLength"];
+  excludeVisited: FilterState["excludeVisited"];
 };
 
 export async function saveFilterPreset(uid: string, label: string, filter: FilterState): Promise<void> {
@@ -30,6 +31,7 @@ export async function saveFilterPreset(uid: string, label: string, filter: Filte
     distanceBand: filter.distanceBand,
     excludedRegionIds: filter.excludedRegionIds,
     tripLength: filter.tripLength,
+    excludeVisited: filter.excludeVisited,
     createdAt: serverTimestamp(),
   });
 }
@@ -51,6 +53,7 @@ export function subscribeSavedFilters(uid: string, onChange: (presets: SavedFilt
           distanceBand: data.distanceBand as FilterState["distanceBand"],
           excludedRegionIds: data.excludedRegionIds as FilterState["excludedRegionIds"],
           tripLength: data.tripLength as FilterState["tripLength"],
+          excludeVisited: (data.excludeVisited as boolean) ?? false,
         };
       })
     );

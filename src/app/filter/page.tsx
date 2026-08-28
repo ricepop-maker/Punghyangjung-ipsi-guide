@@ -10,6 +10,7 @@ import { REGION_GROUPS, type RegionGroupId } from "@/lib/regions";
 import type { SavedFilterEntry } from "@/lib/saved-filters";
 import { useActiveRegions } from "@/lib/use-active-regions";
 import { useSavedFilters } from "@/lib/use-saved-filters";
+import { useTrips } from "@/lib/use-trips";
 import styles from "./page.module.css";
 
 const DISTANCE_OPTIONS: { id: DistanceBand; label: string }[] = [
@@ -65,6 +66,8 @@ export default function FilterPage() {
   const { filter, setFilter } = useFilter();
   const { regions } = useActiveRegions();
   const { presets, savePreset, deletePreset } = useSavedFilters(user);
+  const trips = useTrips(user);
+  const visitedCount = useMemo(() => new Set(trips.filter((t) => t.status === "visited").map((t) => t.regionId)).size, [trips]);
   const [draft, setDraft] = useState<FilterState>(filter);
   const [locating, setLocating] = useState(false);
   const [locationError, setLocationError] = useState<string | null>(null);
@@ -154,6 +157,7 @@ export default function FilterPage() {
       distanceBand: preset.distanceBand,
       excludedRegionIds: preset.excludedRegionIds,
       tripLength: preset.tripLength,
+      excludeVisited: preset.excludeVisited,
     }));
     if (preset.distanceBand !== "all" && !draft.origin && !locating) {
       requestGeolocation();
@@ -359,6 +363,28 @@ export default function FilterPage() {
               </div>
             )}
           </div>
+        </div>
+
+        <div className={styles.section}>
+          <div>
+            <div className={styles.sectionTitle}>다녀온 곳</div>
+            <div className={styles.sectionSubtitle}>
+              {user ? "이미 다녀온 지역은 룰렛에서 빼요" : "로그인하면 다녀온 곳을 룰렛에서 뺄 수 있어요"}
+            </div>
+          </div>
+          <button
+            type="button"
+            className={`${styles.toggleRow} ${draft.excludeVisited ? styles.toggleRowOn : ""}`}
+            role="switch"
+            aria-checked={draft.excludeVisited}
+            disabled={!user}
+            onClick={() => setDraft((d) => ({ ...d, excludeVisited: !d.excludeVisited }))}
+          >
+            <span className={styles.toggleRowLabel}>다녀온 곳 제외{user && visitedCount > 0 ? ` · ${visitedCount}곳` : ""}</span>
+            <span className={`${styles.switch} ${draft.excludeVisited ? styles.switchOn : ""}`}>
+              <span className={styles.switchKnob} />
+            </span>
+          </button>
         </div>
 
         <div className={styles.section}>
